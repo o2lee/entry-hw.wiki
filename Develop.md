@@ -114,7 +114,8 @@ Entry.PingpongBase.sendCommand(packet) {
         Entry.hw.update();
     } 
 ```
-
+- 엔트로HW 에서 packet 전송 받은 후 이벤트 트리거 위한 검사함수
+  - state가 running 상태가 아닐때는 skip
 ```javascript
 Entry.PingpongBase.afterReceive(pd) {
         if (!Entry.engine.isState('run')) {return; }
@@ -125,7 +126,7 @@ Entry.PingpongBase.afterReceive(pd) {
             this.prev_sensor_data.c2_BUTTON != pd.c2_BUTTON ||
             this.prev_sensor_data.c3_BUTTON != pd.c3_BUTTON
         ) {
-            Entry.engine.fireEvent('pp_when_button_pressed');
+            Entry.engine.fireEvent('pp_when_button_pressed');    // 버튼 눌림 이벤트 트리거
     
             this.prev_sensor_data.c0_BUTTON = pd.c0_BUTTON;
             this.prev_sensor_data.c1_BUTTON = pd.c1_BUTTON;
@@ -152,9 +153,9 @@ Entry.PingpongBase.afterReceive(pd) {
             tiltXc3 != this.prev_sensor_data.c3_TILT_X ||
             tiltYc3 != this.prev_sensor_data.c3_TILT_Y
         ) {
-            Entry.engine.fireEvent('pp_when_tilted');
+            Entry.engine.fireEvent('pp_when_tilted');        // 기울기 이벤트 트리거
         }
-        this.prev_sensor_data.c0_TILT_X = tiltXc0;
+        this.prev_sensor_data.c0_TILT_X = tiltXc0;     // 중복 트리거 방지를 위한 값저장
         this.prev_sensor_data.c0_TILT_Y = tiltYc0;
         this.prev_sensor_data.c1_TILT_X = tiltXc1;
         this.prev_sensor_data.c1_TILT_Y = tiltYc1;
@@ -166,7 +167,9 @@ Entry.PingpongBase.afterReceive(pd) {
 
 ```
 
-
+- 각 블럭 동작 중 일정 시간 대기후 다음 블럭으로 넘어가기 위한 처리 함수
+  - 초기 1회 동작 후 delayTime 이내에는 ```return script``` 로 반복
+  - 완료 시 ```return script.callReturn()``` 하여 다음 블럭으로 넘어갈 수 있도록 처리
 ```javascript
 Entry.PingpongBase.postCallReturn(script, myfunc) {
         if (myfunc == undefined) {
@@ -197,7 +200,7 @@ Entry.PingpongBase.postCallReturn(script, myfunc) {
     }
 
 ```
-
+- 엔트리HW 에 넘기기 위한 PACKET 생성함수
 ```javascript
 Entry.PingpongBase.makePacket(opcode, taskid, cubeNo, opt) {
         // make heder   ( cubeid, cubecnt, op, size, method
@@ -220,7 +223,8 @@ Entry.PingpongBase.makePacket(opcode, taskid, cubeNo, opt) {
     }
 
 ```
-
+- 큐브 tilt 값 처리 함수
+  - ```afterReceive``` 에서 처리된 값을 이용
 ```javascript
 Entry.PingpongBase._getTiltValue(cubeNo, tiltDir) {
         const pd = Entry.hw.portData;
@@ -273,7 +277,8 @@ Entry.PingpongBase._getTiltValue(cubeNo, tiltDir) {
 
 ```
 
-
+- 엔트리 블럭의 값 처리 예시
+  - ```script``` 로 넘겨진 object에서 getNumberValue, getNumberField 등 사용하여 값 획득
 ```javascript
 Entry.PingpongBase._getCubeNoFromBlock(script) {
         let cubeNo = script.getNumberValue('cubeno') - 1;
