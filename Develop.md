@@ -1,10 +1,9 @@
 
----
 
 # 엔트리 구조
 - entryjs : 웹 화면 구성 [entryjs github link](https://github.com/entrylabs/entryjs/)
 - entry-hw : 하드웨어 모듈 [entry-hw github link](https://github.com/entrylabs/entry-hw/)
-[Entry Docs](https://entrylabs.github.io/docs/guide/entry-hw/2016-05-01-getting_started.html)
+- [Entry Docs](https://entrylabs.github.io/docs/guide/entry-hw/2016-05-01-getting_started.html)
 
 # entryjs
 ## 동작 구현 파일
